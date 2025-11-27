@@ -15,6 +15,7 @@ import (
 	"github.com/cilium/cilium/pkg/byteorder"
 	"github.com/cilium/cilium/pkg/option"
 	"github.com/cilium/cilium/pkg/tuple"
+	"github.com/cilium/cilium/pkg/u8proto"
 )
 
 // mapType is a type of connection tracking map.
@@ -214,6 +215,9 @@ type CtKey interface {
 	// Dump contents of key to sb. Returns true if successful.
 	Dump(sb *strings.Builder, reverse bool) bool
 
+	// GetNextHeader returns the next header value of the CtKey.
+	GetNextHeader() u8proto.U8proto
+
 	// GetFlags flags containing the direction of the CtKey.
 	GetFlags() uint8
 
@@ -238,6 +242,11 @@ func (k *CtKey4) ToHost() CtKey {
 	n.SourcePort = byteorder.NetworkToHost16(n.SourcePort)
 	n.DestPort = byteorder.NetworkToHost16(n.DestPort)
 	return &n
+}
+
+// GetNextHeader returns the next header value of the CtKey.
+func (k *CtKey4) GetNextHeader() u8proto.U8proto {
+	return k.NextHeader
 }
 
 // GetFlags returns the tuple's flags.
@@ -321,6 +330,11 @@ func (k *CtKey4Global) ToHost() CtKey {
 	}
 }
 
+// GetNextHeader returns the next header value of the CtKey.
+func (k *CtKey4Global) GetNextHeader() u8proto.U8proto {
+	return k.NextHeader
+}
+
 // GetFlags returns the tuple's flags.
 func (k *CtKey4Global) GetFlags() uint8 {
 	return k.Flags
@@ -395,6 +409,11 @@ func (k *CtKey6) ToHost() CtKey {
 	return &CtKey6{
 		TupleKey6: *k.TupleKey6.ToHost().(*tuple.TupleKey6),
 	}
+}
+
+// GetNextHeader returns the next header value of the CtKey.
+func (k *CtKey6) GetNextHeader() u8proto.U8proto {
+	return k.NextHeader
 }
 
 // GetFlags returns the tuple's flags.
@@ -479,6 +498,11 @@ func (k *CtKey6Global) ToHost() CtKey {
 	return &CtKey6Global{
 		TupleKey6Global: *k.TupleKey6Global.ToHost().(*tuple.TupleKey6Global),
 	}
+}
+
+// GetNextHeader returns the next header value of the CtKey.
+func (k *CtKey6Global) GetNextHeader() u8proto.U8proto {
+	return k.NextHeader
 }
 
 // GetFlags returns the tuple's flags.
